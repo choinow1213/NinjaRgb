@@ -1,0 +1,220 @@
+<Window x:Class="NinjaRgb.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Zeb-Max Ninja 61 — Per-Key RGB"
+        Width="980" Height="640"
+        MinWidth="860" MinHeight="580"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Vertical">
+                <TextBlock Text="Zeb-Max Ninja 61 RGB" FontSize="22" FontWeight="SemiBold"/>
+                <TextBlock Text="Left-click or drag to paint keys  •  Right-click or drag to turn off  •  Shift+click to pick color"
+                           FontSize="12" Foreground="{StaticResource MutedTextBrush}" Margin="0,3,0,0"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="14" Padding="12,6" Margin="0,0,10,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="#EF4444" Margin="0,0,8,0"/>
+                        <TextBlock x:Name="StatusText" Text="Disconnected" FontSize="12.5" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                <Button Content="Reconnect" Style="{StaticResource DarkButton}" Click="Reconnect_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Keyboard Canvas Container -->
+        <Border Grid.Row="1"
+                Background="{StaticResource PanelBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="20"
+                Margin="0,0,0,14">
+            <Viewbox Stretch="Uniform">
+                <Border Background="#0E1015" BorderBrush="#262B38" BorderThickness="2" CornerRadius="10" Padding="10">
+                    <Canvas x:Name="KeyboardCanvas" Width="870" Height="290"
+                            Background="Transparent"
+                            MouseLeftButtonUp="KeyboardCanvas_MouseUp"
+                            MouseRightButtonUp="KeyboardCanvas_MouseUp"
+                            MouseLeave="KeyboardCanvas_MouseUp"/>
+                </Border>
+            </Viewbox>
+        </Border>
+
+        <!-- Controls Panel -->
+        <Border Grid.Row="2"
+                Background="{StaticResource PanelBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="18"
+                Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.35*"/>
+                    <ColumnDefinition Width="24"/>
+                    <ColumnDefinition Width="1*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Color Picker Column -->
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="BRUSH COLOR" FontSize="11" FontWeight="SemiBold"
+                               Foreground="{StaticResource MutedTextBrush}" Margin="0,0,0,10"/>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Preview swatch + Hex -->
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                            <Border x:Name="ColorPreview" Width="64" Height="46" CornerRadius="8"
+                                    BorderBrush="#4B556E" BorderThickness="1" Background="#00FFFF" Margin="0,0,0,6"/>
+                            <TextBox x:Name="HexBox" Text="#00FFFF" Width="64" HorizontalContentAlignment="Center"
+                                     Background="#111318" Foreground="#EDF0F7" BorderBrush="#363C4D"
+                                     BorderThickness="1" Padding="3,3" FontFamily="Consolas" FontSize="11.5"
+                                     LostFocus="HexBox_Commit" KeyDown="HexBox_KeyDown"/>
+                        </StackPanel>
+
+                        <!-- RGB Sliders -->
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="18"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="34"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="R" Foreground="#F87171" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <Slider x:Name="SliderR" Grid.Column="1" Minimum="0" Maximum="255" Value="0"
+                                        TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                                        ValueChanged="RgbSlider_ValueChanged"/>
+                                <TextBlock x:Name="LabelR" Grid.Column="2" Text="0" TextAlignment="Right"
+                                           FontFamily="Consolas" FontSize="12" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="18"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="34"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="G" Foreground="#4ADE80" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <Slider x:Name="SliderG" Grid.Column="1" Minimum="0" Maximum="255" Value="255"
+                                        TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                                        ValueChanged="RgbSlider_ValueChanged"/>
+                                <TextBlock x:Name="LabelG" Grid.Column="2" Text="255" TextAlignment="Right"
+                                           FontFamily="Consolas" FontSize="12" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="18"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="34"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="B" Foreground="#60A5FA" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <Slider x:Name="SliderB" Grid.Column="1" Minimum="0" Maximum="255" Value="255"
+                                        TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                                        ValueChanged="RgbSlider_ValueChanged"/>
+                                <TextBlock x:Name="LabelB" Grid.Column="2" Text="255" TextAlignment="Right"
+                                           FontFamily="Consolas" FontSize="12" VerticalAlignment="Center"/>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Quick Color Swatches -->
+                    <WrapPanel x:Name="SwatchPanel"/>
+                </StackPanel>
+
+                <!-- Divider -->
+                <Rectangle Grid.Column="1" Width="1" Fill="{StaticResource BorderBrush}" HorizontalAlignment="Center"/>
+
+                <!-- Actions & Brightness Column -->
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="KEYBOARD &amp; PRESETS" FontSize="11" FontWeight="SemiBold"
+                               Foreground="{StaticResource MutedTextBrush}" Margin="0,0,0,10"/>
+
+                    <!-- Brightness Slider -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="36"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Brightness" FontSize="12.5" Foreground="{StaticResource TextBrush}"
+                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <Slider x:Name="BrightnessSlider" Grid.Column="1" Minimum="0" Maximum="5" Value="5"
+                                TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                                ValueChanged="BrightnessSlider_ValueChanged"/>
+                        <TextBlock x:Name="BrightnessLabel" Grid.Column="2" Text="5 / 5" TextAlignment="Right"
+                                   FontFamily="Consolas" FontSize="12" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <!-- Paint Actions -->
+                    <WrapPanel Margin="0,0,0,10">
+                        <Button Content="Fill All" Style="{StaticResource DarkButton}" Margin="0,0,8,8" Click="FillAll_Click"/>
+                        <Button Content="Clear All" Style="{StaticResource DarkButton}" Margin="0,0,8,8" Click="ClearAll_Click"/>
+                        <Button Content="WASD Gaming" Style="{StaticResource DarkButton}" Margin="0,0,8,8" Click="PresetWasd_Click"/>
+                        <Button Content="Rainbow" Style="{StaticResource DarkButton}" Margin="0,0,8,8" Click="PresetRainbow_Click"/>
+                    </WrapPanel>
+
+                    <!-- Hardware Modes -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Built-in mode:" FontSize="12" Foreground="{StaticResource MutedTextBrush}"
+                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="HwModeBox" Width="130" SelectedIndex="0" Margin="0,0,8,0"
+                                  Background="#252A36" Foreground="#111318" Padding="6,3">
+                            <ComboBoxItem Content="Static Cyan" Tag="static"/>
+                            <ComboBoxItem Content="Breathing" Tag="breathing"/>
+                            <ComboBoxItem Content="Rainbow Wave" Tag="rainbow"/>
+                            <ComboBoxItem Content="Multicolor" Tag="multi"/>
+                        </ComboBox>
+                        <Button Content="Switch" Style="{StaticResource DarkButton}" Padding="10,4" Click="SwitchHwMode_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Footer Bar -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Save Profile" Style="{StaticResource DarkButton}" Margin="0,0,8,0" Click="SaveProfile_Click"/>
+                <Button Content="Load Profile" Style="{StaticResource DarkButton}" Margin="0,0,14,0" Click="LoadProfile_Click"/>
+                <CheckBox x:Name="LiveApplyCheck" Content="Live Apply" IsChecked="True"
+                          Foreground="{StaticResource TextBrush}" FontSize="12.5" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <TextBlock x:Name="FooterStatus" Grid.Column="1" Text="" FontSize="12"
+                       Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center"
+                       HorizontalAlignment="Center"/>
+
+            <Button x:Name="ApplyButton" Grid.Column="2" Content="Apply to Keyboard"
+                    Style="{StaticResource PrimaryButton}" Padding="18,8" Click="Apply_Click"/>
+        </Grid>
+    </Grid>
+</Window>
